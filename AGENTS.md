@@ -181,6 +181,7 @@ Own state; pass `dt` in **seconds**; use `*_Params(T)` structs and `Animatable(T
 - Do not commit `build/`, `game_hot_reload`, or compiled `.so`/`.dll`/`.dylib`
 - ALways fully implement without backwards compatibility, demo or legacy code.
 - New lines before and after if and return statements
+- Use DRY and YAGNI
 
 ## Boundaries
 

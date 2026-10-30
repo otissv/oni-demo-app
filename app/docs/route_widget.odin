@@ -5,6 +5,7 @@ import w "../../oni/widgets"
 
 
 Sidebar_Widgets_options :: enum {
+	WIDGET_ACCORDION,
 	WIDGET_BUTTON,
 	WIDGET_CALENDAR,
 	WIDGET_CHECKBOX,
@@ -36,6 +37,8 @@ active_widget_option: Sidebar_Widgets_options = .WIDGET_CONTEXT_MENU
 
 widget_container := proc(state: w.Rectangle_State) {
 	switch active_widget_option {
+	case .WIDGET_ACCORDION:
+		Widget_Accordion()
 	case .WIDGET_BUTTON:
 		Widget_Button()
 	case .WIDGET_CALENDAR:
@@ -86,6 +89,11 @@ widget_container := proc(state: w.Rectangle_State) {
 }
 
 widget_sidebar := proc(state: w.Rectangle_State) {
+	c.sidebar_item("widget-accordion", "Accordion", proc() {
+		active_docs_section = .Widgets
+		active_widget_option = .WIDGET_ACCORDION
+	})
+
 	c.sidebar_item("widget-button", "Button", proc() {
 		active_docs_section = .Widgets
 		active_widget_option = .WIDGET_BUTTON
