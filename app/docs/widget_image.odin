@@ -122,7 +122,7 @@ image_docs_body :: proc(_: w.Rectangle_State) {
 	doc_section(
 		"image_docs_installation",
 		"Installation",
-		"Image is an engine widget in oni/widgets. Load textures with o.Load_Texture and pass a Texture_Handle each frame.",
+		"Image is an engine widget in oni/widgets. Load_Texture returns immediately (Pending/Ready/Failed); pass the handle each frame and draw only when Texture_Status is Ready.",
 		proc(_: w.Rectangle_State) {
 			doc_code("image_docs_installation_code", IMAGE_DOCS_USAGE_IMPORT)
 		},
