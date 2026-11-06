@@ -3,6 +3,7 @@ package app
 import o "../oni"
 import w "../oni/widgets"
 import g "./globlas"
+import docs "./docs"
 import "core:fmt"
 import "core:mem"
 
@@ -134,10 +135,12 @@ Clears app-local state and rebuilds the default theme.
 Engine state is preserved; used after realloc failure and full restarts.
 */
 reset_app_state :: proc() {
+	docs.graphics_resources_shutdown()
 	w.Shortcuts_Table_Session_Destroy(&persistent.app.shortcuts_table)
 	persistent.app = {}
 	persistent.app.theme = build_theme()
 	persistent.app.Route = .Docs
+	docs.graphics_resources_init()
 }
 
 /*
@@ -218,6 +221,7 @@ app_shutdown :: proc() {
 	if persistent == nil do return
 	bind()
 	save_shortcuts()
+	docs.graphics_resources_shutdown()
 	w.Shortcuts_Table_Session_Destroy(&persistent.app.shortcuts_table)
 	w.Shutdown()
 	o.Shutdown()
@@ -303,6 +307,7 @@ app_realloc :: proc(new_size: int) {
 	}
 
 	old := persistent
+	docs.graphics_resources_shutdown()
 	persistent = cast(^Persistent)ptr
 	mem.zero(persistent, new_size)
 

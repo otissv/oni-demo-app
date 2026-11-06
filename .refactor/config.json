@@ -1,0 +1,18 @@
+{
+  "minStrength": "Strong",
+  "branchStaleDays": 30,
+  "lessonThreshold": 3,
+  "maxLessons": 30,
+  "staleAfterRuns": 10,
+  "implementerTrailer": { "key": "Agent", "value": "implementer" },
+  "uncommittedIsImplementer": true,
+  "maxFilesPerCandidate": 8,
+  "maxCandidatesPerRun": 3,
+  "excludePaths": [],
+  "disabledRules": [],
+  "checks": {
+    "typecheck": "odin check app -no-entry-point -vet -strict-style -collection:libs=oni/libs",
+    "lint": "",
+    "test": ""
+  }
+}
