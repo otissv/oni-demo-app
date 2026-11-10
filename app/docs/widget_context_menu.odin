@@ -111,8 +111,9 @@ CONTEXT_MENU_SEPARATOR_DOCS_PROPS := [?]Doc_Prop_Row {
 
 @(private)
 CONTEXT_MENU_HELPERS_DOCS := [?]Doc_Prop_Row {
-	{"Context_Menu_Is_Open", "proc() -> bool", "false outside a root"},
-	{"Context_Menu_Set_Open", "proc(open: bool)", "no-op outside / when disabled"},
+	{"Popover_Is_Open", "proc(handle: Popover_Handle) -> bool", "use frame_state.popup; false for expired handles"},
+	{"Popover_Set_Open", "proc(handle: Popover_Handle, open: bool)", "no-op for expired handles / when disabled"},
+	{"Popover_Toggle", "proc(handle: Popover_Handle)", "toggles the owning popup"},
 }
 
 @(private)
@@ -390,14 +391,16 @@ context_menu_docs_body :: proc(_: w.Rectangle_State) {
 	doc_section(
 		"context_menu_docs_helpers",
 		"Helpers",
-		"Inside a root child tree, query or set open without threading props.",
+		"Use the shared popup API with frame_state.popup inside the owning child callback. Never retain the handle across frames.",
 		proc(_: w.Rectangle_State) {
 			doc_code(
 				"context_menu_docs_helpers_code",
-				`if w.Context_Menu_Is_Open() {
-	// ...
-}
-w.Context_Menu_Set_Open(false)`,
+				`child = proc(fs: w.Context_Menu_State) {
+	if w.Popover_Is_Open(fs.popup) {
+		// ...
+	}
+	w.Popover_Set_Open(fs.popup, false)
+}`,
 			)
 		},
 	)
