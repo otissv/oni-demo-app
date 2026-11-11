@@ -34,8 +34,14 @@ graphics_resources_init :: proc() {
 }
 
 graphics_resources_shutdown :: proc() {
-	if !g.app.graphics_docs_initialized {
+	delete(g.app.file_dialog_docs_open_path)
+	delete(g.app.file_dialog_docs_save_path)
+	delete(g.app.folder_pick_docs_path)
+	g.app.file_dialog_docs_open_path = ""
+	g.app.file_dialog_docs_save_path = ""
+	g.app.folder_pick_docs_path = ""
 
+	if !g.app.graphics_docs_initialized {
 		return
 	}
 

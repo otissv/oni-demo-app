@@ -14,8 +14,11 @@ Sidebar_Widgets_options :: enum {
 	WIDGET_CONTEXT_MENU,
 	WIDGET_DATE_PICKER,
 	WIDGET_DIALOG,
+	WIDGET_FILE_DIALOG,
+	WIDGET_FOLDER_PICK,
 	WIDGET_IMAGE,
 	WIDGET_LINK,
+	WIDGET_MENUBAR,
 	WIDGET_POPOVER,
 	WIDGET_PRESERVE,
 	WIDGET_PROGRESS,
@@ -29,6 +32,7 @@ Sidebar_Widgets_options :: enum {
 	WIDGET_TABS,
 	WIDGET_TEXT,
 	WIDGET_TEXT_INPUT,
+	WIDGET_TOOLTIP,
 }
 
 @(private)
@@ -55,10 +59,16 @@ widget_container := proc(state: w.Rectangle_State) {
 		Widget_Date_Picker()
 	case .WIDGET_DIALOG:
 		Widget_Dialog()
+	case .WIDGET_FILE_DIALOG:
+		Widget_File_Dialog()
+	case .WIDGET_FOLDER_PICK:
+		Widget_Folder_Pick()
 	case .WIDGET_IMAGE:
 		Widget_Image()
 	case .WIDGET_LINK:
 		Widget_Link()
+	case .WIDGET_MENUBAR:
+		Widget_Menubar()
 	case .WIDGET_POPOVER:
 		Widget_Popover()
 	case .WIDGET_PRESERVE:
@@ -85,6 +95,8 @@ widget_container := proc(state: w.Rectangle_State) {
 		WidgetText()
 	case .WIDGET_TEXT_INPUT:
 		Widget_Text_Input()
+	case .WIDGET_TOOLTIP:
+		Widget_Tooltip()
 	}
 }
 
@@ -139,6 +151,11 @@ widget_sidebar := proc(state: w.Rectangle_State) {
 		active_widget_option = .WIDGET_LINK
 	})
 
+	c.sidebar_item("widget-menubar", "Menubar", proc() {
+		active_docs_section = .Widgets
+		active_widget_option = .WIDGET_MENUBAR
+	})
+
 	c.sidebar_item("widget-popover", "Popover", proc() {
 		active_docs_section = .Widgets
 		active_widget_option = .WIDGET_POPOVER
@@ -147,6 +164,16 @@ widget_sidebar := proc(state: w.Rectangle_State) {
 	c.sidebar_item("widget-dialog", "Dialog", proc() {
 		active_docs_section = .Widgets
 		active_widget_option = .WIDGET_DIALOG
+	})
+
+	c.sidebar_item("widget-file-dialog", "File open / save", proc() {
+		active_docs_section = .Widgets
+		active_widget_option = .WIDGET_FILE_DIALOG
+	})
+
+	c.sidebar_item("widget-folder-pick", "Folder pick", proc() {
+		active_docs_section = .Widgets
+		active_widget_option = .WIDGET_FOLDER_PICK
 	})
 
 	c.sidebar_item("widget-preserve", "Preserve", proc() {
@@ -197,6 +224,11 @@ widget_sidebar := proc(state: w.Rectangle_State) {
 	c.sidebar_item("widget-tabs", "Tabs", proc() {
 		active_docs_section = .Widgets
 		active_widget_option = .WIDGET_TABS
+	})
+
+	c.sidebar_item("widget-tooltip", "Tooltip", proc() {
+		active_docs_section = .Widgets
+		active_widget_option = .WIDGET_TOOLTIP
 	})
 
 	c.sidebar_item("widget-text", "Text", proc() {
