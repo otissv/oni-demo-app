@@ -104,7 +104,7 @@ button_border_color :: proc(
 	state: o.Widget_Frame_State,
 	_: o.Widget_Event(o.Widget_Frame_State),
 ) -> o.Colors {
-	if state.is_focused do return o.palette[.RING]
+	if state.is_focused do return o.Theme_Color(.RING)
 
 	return button_border_fallback
 }
@@ -124,7 +124,7 @@ button_apply_border_color :: proc(config: ^w.Button_Config) {
 	if config.border_color.mode == .Value {
 		button_border_fallback = config.border_color.value
 	} else {
-		button_border_fallback = o.palette[.TRANSPARENT]
+		button_border_fallback = o.Theme_Color(.TRANSPARENT)
 	}
 
 	if config.border.mode == .Value {

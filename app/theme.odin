@@ -3,13 +3,9 @@ package app
 import o "../oni"
 
 /*
-Builds the default app theme with fonts from settings.kdl.
-
-Replaces registered font families from settings, then sets body/heading sizes.
-Engine Inter faces are used when settings omit faces.
-Palette, spacing, and layout defaults come from o.
+Builds the app theme with fonts from settings.kdl and the active palette preset.
 */
-build_theme :: proc() -> o.Theme {
+build_theme :: proc(preset: o.Palette_Preset = .Dark) -> o.Theme {
 	s := o.Settings_Get()
 	body_size := o.SETTINGS_DEFAULT_FONT_BODY_SIZE
 	heading_size := o.SETTINGS_DEFAULT_FONT_HEADING_SIZE
@@ -28,15 +24,11 @@ build_theme :: proc() -> o.Theme {
 	body := o.Font_With_Size(family, body_size)
 	heading := o.Font_With_Size(family, heading_size)
 
-	return o.Theme {
-		palette = o.palette,
+	result := o.Theme {
 		font_body = body,
 		font_heading = heading,
 		justify = o.Justify_Pos{x = .START, y = .START},
 		direction = .HORIZONTAL,
-		border_color = .BLACK,
-		ring = .RING,
-		background = .BACKGROUND,
 		margin = 0,
 		padding = 0,
 		radius = 0,
@@ -44,4 +36,16 @@ build_theme :: proc() -> o.Theme {
 		width = 0,
 		height = 0,
 	}
+	o.Theme_Apply_Preset(&result, preset)
+
+	return result
+}
+
+/*
+Applies a palette preset and keeps fonts from the current theme.
+*/
+apply_theme_preset :: proc(theme: ^o.Theme, preset: o.Palette_Preset) {
+	if theme == nil do return
+
+	o.Theme_Apply_Preset(theme, preset)
 }

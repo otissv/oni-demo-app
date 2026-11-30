@@ -86,7 +86,7 @@ Rebuilds the theme after settings.kdl is reloaded from disk.
 */
 on_settings_applied :: proc() {
 	if persistent == nil do return
-	persistent.app.theme = build_theme()
+	persistent.app.theme = build_theme(persistent.app.theme_preset)
 	bind()
 }
 
@@ -138,7 +138,7 @@ reset_app_state :: proc() {
 	docs.graphics_resources_shutdown()
 	w.Shortcuts_Table_Session_Destroy(&persistent.app.shortcuts_table)
 	persistent.app = {}
-	persistent.app.theme = build_theme()
+	persistent.app.theme = build_theme(persistent.app.theme_preset)
 	persistent.app.Route = .Docs
 	docs.graphics_resources_init()
 }
@@ -178,7 +178,7 @@ app_init :: proc() {
 
 	if !o.Init_Runtime(proc() -> bool {
 		o.Settings_Set_Apply_Hook(on_settings_applied)
-		persistent.app.theme = build_theme()
+		persistent.app.theme = build_theme(persistent.app.theme_preset)
 		register_shortcuts()
 		return true
 	}) {

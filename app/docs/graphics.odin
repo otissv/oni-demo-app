@@ -34,6 +34,7 @@ graphics_resources_init :: proc() {
 }
 
 graphics_resources_shutdown :: proc() {
+	file_drop_docs_shutdown()
 	delete(g.app.file_dialog_docs_open_path)
 	delete(g.app.file_dialog_docs_save_path)
 	delete(g.app.folder_pick_docs_path)

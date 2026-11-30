@@ -15,6 +15,7 @@ Sidebar_Widgets_options :: enum {
 	WIDGET_DATE_PICKER,
 	WIDGET_DIALOG,
 	WIDGET_FILE_DIALOG,
+	WIDGET_FILE_DROP,
 	WIDGET_FOLDER_PICK,
 	WIDGET_IMAGE,
 	WIDGET_LINK,
@@ -61,6 +62,8 @@ widget_container := proc(state: w.Rectangle_State) {
 		Widget_Dialog()
 	case .WIDGET_FILE_DIALOG:
 		Widget_File_Dialog()
+	case .WIDGET_FILE_DROP:
+		Widget_File_Drop()
 	case .WIDGET_FOLDER_PICK:
 		Widget_Folder_Pick()
 	case .WIDGET_IMAGE:
@@ -101,6 +104,11 @@ widget_container := proc(state: w.Rectangle_State) {
 }
 
 widget_sidebar := proc(state: w.Rectangle_State) {
+	c.sidebar_item("widget-file-drop", "File Drop", proc() {
+		active_docs_section = .Widgets
+		active_widget_option = .WIDGET_FILE_DROP
+	})
+
 	c.sidebar_item("widget-accordion", "Accordion", proc() {
 		active_docs_section = .Widgets
 		active_widget_option = .WIDGET_ACCORDION

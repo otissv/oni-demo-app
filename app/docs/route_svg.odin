@@ -73,6 +73,7 @@ SVG_DOCS_CONFIG := [?]Doc_Prop_Row {
 	{"config.asset", "o.Svg_Asset", "nil; app-owned asset required"},
 	{"config.overrides", "[]o.Svg_Override", "nil; per-instance edits"},
 	{"config.fit", "w.Vector_Fit", ".Contain"},
+	{"config.aspect_ratio", "o.Cfg(o.Style_F32)", "unset; preferred widget width / height"},
 	{"config", "w.Svg_Config embeds o.Widget_Config", "Shared sizing, chrome, focus and layout"},
 	{"config.unmount", "bool", "false"},
 	{"config.can_interactive_during_mount", "bool", "false"},
@@ -110,6 +111,21 @@ svg_docs_preview :: proc(_: w.Rectangle_State) {
 }
 
 @(private)
+svg_docs_aspect_ratio_preview :: proc(_: w.Rectangle_State) {
+	w.Svg({
+		config = {
+			id = "svg_docs_aspect_ratio_artwork",
+			asset = g.app.svg_docs_asset,
+			width = set.Width(240),
+			aspect_ratio = set.Aspect_Ratio(1),
+			background = set.Colors(o.Color.MUTED),
+			fit = .Contain,
+		},
+		on_error = svg_docs_on_error,
+	})
+}
+
+@(private)
 svg_docs_override_preview :: proc(_: w.Rectangle_State) {
 	body, found := o.Svg_Lookup_Element(g.app.svg_docs_asset, "body")
 	overrides: []o.Svg_Override
@@ -140,6 +156,19 @@ svg_docs_body :: proc(_: w.Rectangle_State) {
 	})
 	doc_section("svg_docs_fitting", "Sizing and fitting", "The SVG viewport supplies intrinsic size and aspect ratio; one definite dimension can determine an auto dimension. SVG preserveAspectRatio is applied inside the source document, then config.fit places that result inside the widget. All fit modes are centered and clipped to the content box. Zero-sized SVG viewports draw nothing. Use logical design pixels for layout; Oni handles DPI.", proc(_: w.Rectangle_State) {
 		doc_table("svg_docs_fit_table", graphics_docs_fit_rows[:])
+	})
+	doc_section("svg_docs_aspect_ratio", "Aspect ratio", "config.aspect_ratio overrides the widget box's intrinsic width-to-height ratio. Set width and leave height auto: a ratio of 1 gives this 240-wide SVG a 240 x 240 square box. The source SVG remains 2:1; fit = .Contain centers it with space above and below. When both dimensions are fixed, they take precedence over the ratio.", proc(_: w.Rectangle_State) {
+		doc_preview("svg_docs_aspect_ratio_preview", svg_docs_aspect_ratio_preview)
+		doc_code("svg_docs_aspect_ratio_code", `w.Svg({
+	config = {
+		id = "square-landscape",
+		asset = app.icon,
+		width = set.Width(240),
+		aspect_ratio = set.Aspect_Ratio(1),
+		background = set.Colors(o.Color.MUTED),
+		fit = .Contain,
+	},
+})`)
 	})
 	doc_section("svg_docs_overrides", "Independent instance overrides", "Find an element by its SVG id and supply overrides on config. The original asset and other widgets stay unchanged. A definition target affects all uses of that element in this instance. For one specific use expansion, obtain an occurrence with Svg_Lookup_Occurrence(asset, use_sites, terminal), passing the outer-to-inner use-site handles, and set occurrence instead of target. Occurrence edits win over definition edits for the same property. Duplicate target/property pairs reject the submission. Overrides resolve after the CSS cascade and before inheritance, geometry, clipping and masks.", proc(_: w.Rectangle_State) {
 		doc_preview("svg_docs_override_preview", svg_docs_override_preview)

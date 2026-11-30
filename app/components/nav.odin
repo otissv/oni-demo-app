@@ -61,7 +61,7 @@ Nav :: proc() {
 		},
 		child = proc(state: w.Rectangle_State) {
 			Nav_item("nav-docs-button", .Docs, "Docs")
-
+			Theme_Switch()
 		},
 	})
 }

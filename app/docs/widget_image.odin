@@ -51,6 +51,7 @@ IMAGE_DOCS_CONFIG := [?]Doc_Prop_Row {
 	{"dst", "Rect", "{}"},
 	{"tint", "Colors", "unset"},
 	{"alt", "string", `""`},
+	{"aspect_ratio", "Cfg(Style_F32)", "unset"},
 	{"texture_fit", "Cfg(Style_Texture_Fit)", "unset"},
 	{"texture_pos", "Cfg(Style_Texture_Pos)", "unset"},
 }
@@ -87,6 +88,20 @@ image_docs_fit_preview :: proc(_: w.Rectangle_State) {
 			},
 		},
 	)
+}
+
+@(private)
+image_docs_aspect_ratio_preview :: proc(_: w.Rectangle_State) {
+	w.Image({
+		config = {
+			id = "image_docs_aspect_ratio_image",
+			texture = g.app.image_texture,
+			width = set.Width(320),
+			aspect_ratio = set.Aspect_Ratio(16.0 / 9.0),
+			background = set.Colors(o.Color.MUTED),
+			texture_fit = set.Texture_Fit(.CONTAIN),
+		},
+	})
 }
 
 @(private)
@@ -151,6 +166,28 @@ image_docs_body :: proc(_: w.Rectangle_State) {
 		texture = logo,
 		width = set.Width(320),
 		height = set.Height(180),
+		texture_fit = set.Texture_Fit(.CONTAIN),
+	},
+})`,
+			)
+		},
+	)
+
+	doc_section(
+		"image_docs_aspect_ratio",
+		"Aspect ratio",
+		"aspect_ratio sets the widget box's width-to-height ratio. Set one dimension and leave the other auto: width 320 with a ratio of 16 / 9 produces a 320 x 180 box. texture_fit controls how the image fits inside that box; CONTAIN preserves the source proportions. When both dimensions are fixed, they take precedence over the ratio.",
+		proc(_: w.Rectangle_State) {
+			doc_preview("image_docs_aspect_ratio_preview", image_docs_aspect_ratio_preview)
+			doc_code(
+				"image_docs_aspect_ratio_code",
+				`w.Image({
+	config = {
+		id = "widescreen-image",
+		texture = logo,
+		width = set.Width(320),
+		aspect_ratio = set.Aspect_Ratio(16.0 / 9.0),
+		background = set.Colors(o.Color.MUTED),
 		texture_fit = set.Texture_Fit(.CONTAIN),
 	},
 })`,
