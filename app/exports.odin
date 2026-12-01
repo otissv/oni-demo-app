@@ -81,6 +81,7 @@ Per-frame app update passed to o.Run_Frame.
 app_tick :: proc(dt: f32) {
 	g.app.frame_dt = dt
 	docs.graphics_resources_poll()
+	docs.icons_resources_poll()
 	components.Theme_Switch_Icons_Poll()
 }
 

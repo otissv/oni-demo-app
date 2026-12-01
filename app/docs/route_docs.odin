@@ -12,6 +12,7 @@ Docs_Section :: enum {
 	Shortcuts,
 	Vectors,
 	Svg,
+	Icons,
 }
 
 active_docs_section: Docs_Section = .Widgets
@@ -63,6 +64,9 @@ docs_sidebar :: proc(state: w.Rectangle_State) {
 				c.sidebar_item("graphics-svg", "SVG", proc() {
 					active_docs_section = .Svg
 				})
+				c.sidebar_item("graphics-icons", "Icons", proc() {
+					active_docs_section = .Icons
+				})
 			})
 
 			c.sidebar_section("shortcuts-sidebar", proc(state: w.Rectangle_State) {
@@ -87,5 +91,7 @@ docs_container :: proc(state: w.Rectangle_State) {
 		vectors_route()
 	case .Svg:
 		svg_route()
+	case .Icons:
+		icons_route()
 	}
 }

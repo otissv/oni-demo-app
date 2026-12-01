@@ -98,6 +98,7 @@ graphics_resources_await_ready :: proc() {
 }
 
 graphics_resources_shutdown :: proc() {
+	icons_resources_shutdown()
 	file_drop_docs_shutdown()
 	delete(g.app.file_dialog_docs_open_path)
 	delete(g.app.file_dialog_docs_save_path)
