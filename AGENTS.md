@@ -113,7 +113,7 @@ Full narrative: `oni/docs/ARCHITECTURE.md`.
 
 **Coordinates:** Layout and widgets use logical design pixels; DPI scale is handled by the engine.
 
-**App → engine:** Prefer `oni/api.odin` names (`o.Begin_Screen`, `o.Render`, `o.Load_Texture`, …). Import engine as `o`, widgets as `w`, set helpers as `set`. `Load_Texture` is non-blocking: `ok` means the request was accepted (handle may be `Pending`); use `Texture_Status` / Ready dimensions before sampling. Disk decode runs on workers; the owner commits surfaces and GPU uploads on drain (present / run_frame). Failed stays Failed until `Retry_Texture`; `Unload_Texture` releases references.
+**App → engine:** Prefer `oni/api.odin` names (`o.Begin_Screen`, `o.Render`, `o.Load_Texture`, …). Import engine as `o`, widgets as `w`, set helpers as `set`. `Load_Texture` is non-blocking: `ok` means the request was accepted (handle may be `Pending`); use `Texture_Status` / Ready dimensions before sampling. Disk decode runs on workers; the owner commits surfaces and GPU uploads on drain (present / run_frame). Failed stays Failed until `Retry_Texture`; `Unload_Texture` releases references. **Asset batch:** `o.Submit_Asset_Batch`, `o.Load_Texture_Batch`, `o.Load_Svg_File_Batch`, `o.Load_Svg_Memory_Batch`, `o.Get_Asset_Batch_Status`, `o.Get_Asset_Item_Status`, `o.Cancel_Asset_Batch`, `o.Destroy_Asset_Batch`; async singles share the same admission (`o.Svg_Load_Status`, `o.Svg_Load_Asset`). See `oni/docs/BATCH.md`.
 
 ## Memory
 
