@@ -30,7 +30,71 @@ graphics_resources_init :: proc() {
 		{kind = .Close},
 	}
 	g.app.vector_docs_path, g.app.vector_docs_error = o.Vector_Create_Path(commands[:])
-	g.app.svg_docs_asset, g.app.svg_docs_result = o.Load_Svg_Memory(SVG_DOCS_SOURCE)
+
+	if o.Async_Asset_Load_Ready() {
+		handle, admitted := o.Admit_Svg_Memory(SVG_DOCS_SOURCE)
+		if admitted {
+			g.app.svg_docs_handle = handle
+			g.app.svg_docs_admit = true
+			g.app.svg_docs_result.ok = true
+			o.Request_Frame()
+		}
+	}
+
+	if !g.app.svg_docs_admit {
+		g.app.svg_docs_asset, g.app.svg_docs_result = o.Load_Svg_Memory(SVG_DOCS_SOURCE)
+	}
+
+	if o.Async_Asset_Load_Ready() && !g.app.image_texture_loaded {
+		tex, ok := o.Load_Texture("assets/oni-2.avif")
+		if ok {
+			g.app.image_texture = tex
+			g.app.image_texture_loaded = true
+			o.Request_Frame()
+		}
+	}
+}
+
+graphics_resources_poll :: proc() {
+	if g.app == nil || !g.app.graphics_docs_initialized {
+		return
+	}
+
+	if g.app.svg_docs_admit {
+		switch o.Svg_Load_Status(g.app.svg_docs_handle) {
+		case .Pending:
+			o.Request_Frame()
+		case .Ready:
+			if g.app.svg_docs_asset == nil {
+				g.app.svg_docs_asset = o.Svg_Load_Asset(g.app.svg_docs_handle)
+				g.app.svg_docs_result.ok = g.app.svg_docs_asset != nil
+				g.app.svg_docs_error = .None
+			}
+		case .Failed:
+			if g.app.svg_docs_result.ok {
+				g.app.svg_docs_result.ok = false
+			}
+		}
+	}
+
+	if g.app.image_texture_loaded && o.Texture_Status(g.app.image_texture) == .Pending {
+		o.Request_Frame()
+	}
+}
+
+graphics_resources_await_ready :: proc() {
+	if g.app == nil || !g.app.graphics_docs_initialized {
+		return
+	}
+
+	if !g.app.svg_docs_admit && g.app.svg_docs_asset != nil {
+		return
+	}
+
+	if g.app.svg_docs_admit {
+		o.assets_io_wait_idle()
+		graphics_resources_poll()
+	}
 }
 
 graphics_resources_shutdown :: proc() {
@@ -50,11 +114,25 @@ graphics_resources_shutdown :: proc() {
 		_ = o.Vector_Destroy_Path(g.app.vector_docs_path)
 	}
 
-	o.Destroy_Svg_Asset(g.app.svg_docs_asset)
-	o.Destroy_Svg_Load_Result(&g.app.svg_docs_result)
+	if g.app.svg_docs_admit {
+		o.Unload_Svg_Load(g.app.svg_docs_handle)
+		g.app.svg_docs_handle = {}
+		g.app.svg_docs_admit = false
+	} else if g.app.svg_docs_asset != nil {
+		o.Destroy_Svg_Asset(g.app.svg_docs_asset)
+		o.Destroy_Svg_Load_Result(&g.app.svg_docs_result)
+	}
+
+	if g.app.image_texture_loaded {
+		o.Unload_Texture(g.app.image_texture)
+		g.app.image_texture = {}
+		g.app.image_texture_loaded = false
+	}
+
 	g.app.vector_docs_path = {}
 	g.app.vector_docs_error = .None
 	g.app.svg_docs_asset = nil
+	g.app.svg_docs_result = {}
 	g.app.svg_docs_error = .None
 	g.app.graphics_docs_initialized = false
 }

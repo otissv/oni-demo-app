@@ -127,6 +127,11 @@ svg_docs_aspect_ratio_preview :: proc(_: w.Rectangle_State) {
 
 @(private)
 svg_docs_override_preview :: proc(_: w.Rectangle_State) {
+	if g.app.svg_docs_asset == nil {
+
+		return
+	}
+
 	body, found := o.Svg_Lookup_Element(g.app.svg_docs_asset, "body")
 	overrides: []o.Svg_Override
 
@@ -147,7 +152,7 @@ svg_docs_body :: proc(_: w.Rectangle_State) {
 	doc_lede("svg_docs_lede", "Import SVG artwork and display it as native vector geometry with w.Svg. Reuse one immutable asset across independent instances, with app-owned overrides for colors, transforms, strokes and paths.")
 	doc_preview("svg_docs_preview", svg_docs_preview)
 	doc_muted("svg_docs_status", fmt.tprintf("Load: %v; draw: %v", g.app.svg_docs_result.error, g.app.svg_docs_error))
-	doc_section("svg_docs_loading", "Load an asset", "Load_Svg_File and Load_Svg_Memory synchronously validate and compile the whole document. A successful result owns an immutable asset; failure returns no asset. Check result.ok and inspect result.error even when no diagnostic strings could be allocated. Diagnostics contain category, line, column, element, property and message when available. Destroy the load result separately after reading it. Source bytes can be released immediately after loading; the asset owns its decoded storage. Load once, retain in Persistent.app and call Destroy_Svg_Asset during reset or shutdown.", proc(_: w.Rectangle_State) {
+	doc_section("svg_docs_loading", "Load an asset", "Load_Svg_File and Load_Svg_Memory admit through the shared asset loader (non-blocking in production): you get a handle immediately and poll Svg_Load_Status until Ready, then Svg_Load_Asset. Sync compile still applies when the loader is unavailable (e.g. some tests). Check load result diagnostics on failure. Retain the handle or asset in Persistent.app; call Unload_Svg_Load for async handles or Destroy_Svg_Asset for sync-owned assets on teardown.", proc(_: w.Rectangle_State) {
 		doc_code("svg_docs_load_code", SVG_DOCS_LOAD)
 	})
 	doc_section("svg_docs_display", "Display in layout", "Pass the asset through config each frame. w.Svg captures a self-contained scene during Layout, measures intrinsic dimensions and paints during Draw. Sizing and positioning use standard set helpers. Put nested UI in child; input and lifecycle callbacks follow Rectangle behavior. Svg_Intrinsic_Size returns the source dimensions, including viewBox-derived sizing. The preview below uses the exact SVG source shown here.", proc(_: w.Rectangle_State) {

@@ -54,6 +54,7 @@ Nav :: proc() {
 	w.Rectangle({
 		config = {
 			id = "nav",
+			width = set.Width(o.Dim_struct{percent = 100}),
 			direction = set.Direction(.HORIZONTAL),
 			gap_x = set.Gap_X(10),
 			justify = set.Justify(o.Justify_Pos{x = .START, y = .CENTER}),
@@ -61,7 +62,17 @@ Nav :: proc() {
 		},
 		child = proc(state: w.Rectangle_State) {
 			Nav_item("nav-docs-button", .Docs, "Docs")
-			Theme_Switch()
+			w.Rectangle({
+				config = {
+					id = "theme_switch_slot",
+					flex = set.Flex(1),
+					direction = set.Direction(.HORIZONTAL),
+					justify = set.Justify(o.Justify_Pos{x = .END, y = .CENTER}),
+				},
+				child = proc(_: w.Rectangle_State) {
+					Theme_Switch()
+				},
+			})
 		},
 	})
 }

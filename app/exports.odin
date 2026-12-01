@@ -4,6 +4,7 @@ import o "../oni"
 import w "../oni/widgets"
 import g "./globlas"
 import docs "./docs"
+import components "./components"
 import "core:fmt"
 import "core:mem"
 
@@ -79,6 +80,8 @@ Per-frame app update passed to o.Run_Frame.
 */
 app_tick :: proc(dt: f32) {
 	g.app.frame_dt = dt
+	docs.graphics_resources_poll()
+	components.Theme_Switch_Icons_Poll()
 }
 
 /*
@@ -136,6 +139,7 @@ Engine state is preserved; used after realloc failure and full restarts.
 */
 reset_app_state :: proc() {
 	docs.graphics_resources_shutdown()
+	components.Theme_Switch_Shutdown()
 	w.Shortcuts_Table_Session_Destroy(&persistent.app.shortcuts_table)
 	persistent.app = {}
 	persistent.app.theme = build_theme(persistent.app.theme_preset)
@@ -222,6 +226,7 @@ app_shutdown :: proc() {
 	bind()
 	save_shortcuts()
 	docs.graphics_resources_shutdown()
+	components.Theme_Switch_Shutdown()
 	w.Shortcuts_Table_Session_Destroy(&persistent.app.shortcuts_table)
 	w.Shutdown()
 	o.Shutdown()
